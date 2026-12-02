@@ -12,8 +12,8 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     CarbonImmutable::setTestNow('2026-11-02T10:00:00Z');
-    // Two enabled sources: the company career pages (every 6 hours) and LaraJobs (every 2 hours).
-    ApiHelpers::settings(['country' => 'IT', 'disabledSources' => ['jobicy', 'remotive', 'himalayas', 'weworkremotely']]);
+    // Two enabled sources: the company career pages (every 6 hours) and Remotive (every 6 hours).
+    ApiHelpers::settings(['country' => 'IT', 'disabledSources' => ['jobicy', 'himalayas', 'weworkremotely']]);
     Http::fake(['*child-process/start-php' => Http::response(['pid' => 42, 'settings' => []]), '*' => Http::response()]);
 });
 
@@ -64,24 +64,24 @@ it('lists the enabled sources with their names, in registry order', function () 
 
     $sources = $this->getJson('/api/first-scan')->assertOk()->json('sources');
 
-    expect(array_column($sources, 'name', 'key'))->toBe(['ats' => 'Company careers', 'larajobs' => 'LaraJobs']);
+    expect(array_column($sources, 'name', 'key'))->toBe(['ats' => 'Company careers', 'remotive' => 'Remotive']);
 });
 
 it('shows a due source as waiting until its run starts, then reading, then done', function () {
     $this->postJson('/api/first-scan');
 
-    expect(firstScanStatus())->toBe(['ats' => 'waiting', 'larajobs' => 'waiting'])
+    expect(firstScanStatus())->toBe(['ats' => 'waiting', 'remotive' => 'waiting'])
         ->and($this->getJson('/api/first-scan')->json('finished'))->toBeFalse();
 
     CarbonImmutable::setTestNow('2026-11-02T10:00:05Z');
     sourceRun('ats', '2026-11-02T10:00:01Z', '2026-11-02T10:00:04Z');
-    sourceRun('larajobs', '2026-11-02T10:00:04Z', null);
+    sourceRun('remotive', '2026-11-02T10:00:04Z', null);
 
-    expect(firstScanStatus())->toBe(['ats' => 'done', 'larajobs' => 'reading']);
+    expect(firstScanStatus())->toBe(['ats' => 'done', 'remotive' => 'reading']);
 
-    SourceRun::query()->where('source', 'larajobs')->update(['finished_at' => CarbonImmutable::parse('2026-11-02T10:00:06Z')]);
+    SourceRun::query()->where('source', 'remotive')->update(['finished_at' => CarbonImmutable::parse('2026-11-02T10:00:06Z')]);
 
-    expect(firstScanStatus())->toBe(['ats' => 'done', 'larajobs' => 'done'])
+    expect(firstScanStatus())->toBe(['ats' => 'done', 'remotive' => 'done'])
         ->and($this->getJson('/api/first-scan')->json('finished'))->toBeTrue();
 });
 
@@ -93,17 +93,17 @@ it('shows a failed run as failed, with its error kind', function () {
 
     expect($sources['ats']['status'])->toBe('failed')
         ->and($sources['ats']['errorKind'])->toBe('http')
-        ->and($sources['larajobs']['errorKind'])->toBeNull();
+        ->and($sources['remotive']['errorKind'])->toBeNull();
 });
 
 it('shows a source that is not due as done: an earlier scan read it', function () {
     // The scheduler reads the sources while the first run is open, before a country is stored.
     sourceRun('ats', '2026-11-02T09:58:00Z', '2026-11-02T09:58:10Z');
-    sourceRun('larajobs', '2026-11-02T09:58:10Z', '2026-11-02T09:58:20Z', 'http');
+    sourceRun('remotive', '2026-11-02T09:58:10Z', '2026-11-02T09:58:20Z', 'http');
 
     $this->postJson('/api/first-scan');
 
-    expect(firstScanStatus())->toBe(['ats' => 'done', 'larajobs' => 'failed']);
+    expect(firstScanStatus())->toBe(['ats' => 'done', 'remotive' => 'failed']);
 });
 
 it('shows a run that an earlier scan still runs as reading', function () {
@@ -111,7 +111,7 @@ it('shows a run that an earlier scan still runs as reading', function () {
 
     $this->postJson('/api/first-scan');
 
-    expect(firstScanStatus())->toBe(['ats' => 'reading', 'larajobs' => 'waiting']);
+    expect(firstScanStatus())->toBe(['ats' => 'reading', 'remotive' => 'waiting']);
 });
 it('serves the page that mounts the first run', function () {
     $this->withSession(['_token' => 'page-token'])

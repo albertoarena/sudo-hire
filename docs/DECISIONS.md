@@ -1304,3 +1304,14 @@ Not used: `state` (company headquarters), `media:content`.
 - Replaces: none
 
 `lever/postings-eu.json` is a real response of the EU host, slug `coinspaid`, trimmed to three postings. The fields are the same as in the Lever mapping above.
+
+## 2026-12-02: LaraJobs is paused
+
+- Milestone: post-v1
+- Decision: the app does not read LaraJobs. The LaraJobs reader, its tests and its fixtures stay in the code, but the source list of the app does not have it. The Sources pane does not show LaraJobs.
+- Decision: `larajobs` stays a known key in the list of disabled sources. Settings that turn LaraJobs off still save, and LaraJobs jobs that are already stored keep the setting of the user. The app deletes them 30 days after it last saw them, as for all jobs.
+- Reason: on 2026-12-02, `https://larajobs.com/feed` answered HTTP 404, so the app showed "No answer" every 2 hours. The feed moved to `https://larajobs.com/rss`, but the facts of "Source terms of LaraJobs" (2026-10-29) are no longer true. The approval of that decision does not apply to the new feed.
+- Source terms: LaraJobs now has terms of service, version 2026-11-05, at `https://larajobs.com/terms-of-service`. The feed says: "Currently open public jobs for personal, non-commercial use only. Use agrees to https://larajobs.com/terms-of-service." The terms allow "a personal feed reader or an agent acting only for you", but "Running alerts, recruitment services, feeds, or data products for other people is not personal use." They also say: "You must recheck current availability before relying on an older listing or sending a delayed alert." `robots.txt` disallows all paths for all agents.
+- Source fields: the new feed has only `title`, `link`, `guid`, `pubDate` and a short `description`. It has no `job:company`, `job:location`, `job:salary`, `job:job_type` or `job:tags`. The company is only at the end of the title, as "<title> — <company>". The feed has pages, with a `cursor` parameter. Without a location, the reader cannot give the eligibility of a job.
+- Checked on: 2026-12-02
+- Replaces: "Source terms of LaraJobs" (2026-10-29)

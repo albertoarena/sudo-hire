@@ -67,6 +67,13 @@ it('keeps one row when it saves again', function () {
         ->and($store->load()->country)->toBe('DE');
 });
 
+it('keeps a paused source in the disabled sources', function () {
+    $store = settingsStore();
+    $store->save(Settings::fromArray(['disabledSources' => ['larajobs', 'remotive']]));
+
+    expect($store->load()->disabledSources)->toBe(['larajobs', 'remotive']);
+});
+
 it('rejects a disabled source that the registry does not know', function () {
     settingsStore()->save(Settings::fromArray(['disabledSources' => ['remoteok']]));
 })->throws(UnknownSource::class, 'Unknown source "remoteok".');

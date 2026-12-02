@@ -19,18 +19,18 @@ afterEach(function () {
 
 it('gives every source with its status', function () {
     ApiHelpers::settings(['disabledSources' => ['jobicy']]);
-    SourceRun::query()->create(['source' => 'larajobs', 'started_at' => '2026-11-02T06:00:00Z', 'finished_at' => '2026-11-02T06:00:05Z', 'items_fetched' => 3, 'items_skipped' => 0]);
-    SourceRun::query()->create(['source' => 'larajobs', 'started_at' => '2026-11-02T08:00:00Z', 'finished_at' => '2026-11-02T08:00:02Z', 'error' => 'cURL error 60: SSL certificate problem', 'error_kind' => 'certificate']);
-    ApiHelpers::job('1', ['source' => 'larajobs', 'attribution' => 'via LaraJobs']);
+    SourceRun::query()->create(['source' => 'remotive', 'started_at' => '2026-11-02T06:00:00Z', 'finished_at' => '2026-11-02T06:00:05Z', 'items_fetched' => 3, 'items_skipped' => 0]);
+    SourceRun::query()->create(['source' => 'remotive', 'started_at' => '2026-11-02T08:00:00Z', 'finished_at' => '2026-11-02T08:00:02Z', 'error' => 'cURL error 60: SSL certificate problem', 'error_kind' => 'certificate']);
+    ApiHelpers::job('1', ['source' => 'remotive', 'attribution' => 'via Remotive']);
 
     $sources = collect($this->getJson('/api/sources')->assertOk()->json())->keyBy('key');
 
-    expect($sources->keys()->all())->toBe(['ats', 'larajobs', 'jobicy', 'remotive', 'himalayas', 'weworkremotely'])
-        ->and($sources['larajobs'])->toBe([
-            'key' => 'larajobs',
-            'name' => 'LaraJobs',
+    expect($sources->keys()->all())->toBe(['ats', 'jobicy', 'remotive', 'himalayas', 'weworkremotely'])
+        ->and($sources['remotive'])->toBe([
+            'key' => 'remotive',
+            'name' => 'Remotive',
             'enabled' => true,
-            'minIntervalMinutes' => 120,
+            'minIntervalMinutes' => 360,
             'lastRunAt' => '2026-11-02T08:00:00Z',
             'lastSuccessAt' => '2026-11-02T06:00:05Z',
             'jobCount' => 1,
@@ -39,7 +39,7 @@ it('gives every source with its status', function () {
         ->and($sources['jobicy']['enabled'])->toBeFalse()
         ->and($sources['ats']['name'])->toBe('Company careers')
         ->and($sources['weworkremotely']['name'])->toBe('We Work Remotely')
-        ->and($sources['remotive'])->toMatchArray(['lastRunAt' => null, 'lastSuccessAt' => null, 'jobCount' => 0, 'lastError' => null]);
+        ->and($sources['himalayas'])->toMatchArray(['lastRunAt' => null, 'lastSuccessAt' => null, 'jobCount' => 0, 'lastError' => null]);
 });
 
 it('gives no error when the last run succeeded', function () {

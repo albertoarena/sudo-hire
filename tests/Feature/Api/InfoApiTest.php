@@ -67,7 +67,7 @@ it('gives the diagnostic report with the versions and the status of each source'
     Process::fake(['sw_vers -productVersion' => Process::result("15.1\n")]);
     config(['nativephp.version' => '1.2.3']);
     ApiHelpers::settings(['disabledSources' => ['jobicy']]);
-    SourceRun::query()->create(['source' => 'larajobs', 'started_at' => '2026-11-02T08:00:00Z', 'finished_at' => '2026-11-02T08:00:02Z', 'error' => 'cURL error 60 for https://larajobs.com/feed', 'error_kind' => 'certificate']);
+    SourceRun::query()->create(['source' => 'remotive', 'started_at' => '2026-11-02T08:00:00Z', 'finished_at' => '2026-11-02T08:00:02Z', 'error' => 'cURL error 60 for https://remotive.com/api/remote-jobs', 'error_kind' => 'certificate']);
 
     $report = $this->getJson('/api/diagnostics')->assertOk()->json();
 
@@ -75,8 +75,8 @@ it('gives the diagnostic report with the versions and the status of each source'
         ->and($report['appVersion'])->toBe('1.2.3')
         ->and($report['macosVersion'])->toBe('15.1')
         ->and($report['phpVersion'])->toBe(PHP_VERSION)
-        ->and(collect($report['sources'])->keyBy('key')['larajobs'])->toBe([
-            'key' => 'larajobs',
+        ->and(collect($report['sources'])->keyBy('key')['remotive'])->toBe([
+            'key' => 'remotive',
             'enabled' => true,
             'lastRunAt' => '2026-11-02T08:00:00Z',
             'lastSuccessAt' => null,
