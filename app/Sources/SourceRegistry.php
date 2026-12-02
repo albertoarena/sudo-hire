@@ -7,7 +7,6 @@ use App\Sources\Ats\AtsSource;
 use App\Sources\Ats\DatabaseCompanyList;
 use App\Sources\Himalayas\HimalayasSource;
 use App\Sources\Jobicy\JobicySource;
-use App\Sources\LaraJobs\LaraJobsSource;
 use App\Sources\Remotive\RemotiveSource;
 use App\Sources\WeWorkRemotely\WeWorkRemotelySource;
 use LogicException;
@@ -17,17 +16,22 @@ use LogicException;
  */
 final class SourceRegistry
 {
+    /**
+     * Keys of sources that do not run, but that the settings may still turn off.
+     * LaraJobs is paused since its terms of 2026-11-05: see docs/DECISIONS.md.
+     */
+    private const PAUSED = ['larajobs'];
+
     /** @var array<string, JobSource> */
     private array $sources = [];
 
     /**
-     * @param  list<JobSource>|null  $sources  default: the v1 sources
+     * @param  list<JobSource>|null  $sources  default: the sources of the app
      */
     public function __construct(?array $sources = null)
     {
         $sources ??= [
             new AtsSource(new DatabaseCompanyList),
-            new LaraJobsSource,
             new JobicySource,
             new RemotiveSource,
             new HimalayasSource,
@@ -60,13 +64,15 @@ final class SourceRegistry
     }
 
     /**
+     * A paused key is known.
+     *
      * @param  list<string>  $keys
      *
      * @throws UnknownSource
      */
     public function assertKnown(array $keys): void
     {
-        foreach ($keys as $key) {
+        foreach (array_diff($keys, self::PAUSED) as $key) {
             $this->source($key);
         }
     }
