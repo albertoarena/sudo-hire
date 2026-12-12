@@ -16,11 +16,11 @@ jobs:
     name: Remove the attribution footer
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: scripts
 
-      - uses: actions/github-script@v8
+      - uses: actions/github-script@v9
         with:
           script: |
             const { stripAttribution } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/strip-attribution.mjs`);
