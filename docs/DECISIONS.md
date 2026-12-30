@@ -1324,3 +1324,13 @@ Not used: `state` (company headquarters), `media:content`.
 - Decision: security updates stay grouped in one pull request for each ecosystem.
 - Reason: with security updates only, the lock files fell behind. A daily dependency audit found 41 advisories, but Dependabot showed only 2 alerts. Small monthly updates keep the lock files near the patched versions.
 - Replaces: the Dependabot setup of 2026-12-12, which gave Composer and npm security updates only.
+
+## 2026-12-30: NativePHP 2.6.0
+
+- Milestone: post-v1
+- Decision: the app uses `nativephp/desktop` 2.6.0. It brings Electron 45 and a PHP 8.4 build.
+- Decision: the app keeps the watchdog of NativePHP with its default settings. The watchdog restarts the PHP server on the same port when it stops, and reloads the windows. It also checks the server every 30 seconds and restarts it after 3 checks with no answer. It stops after 5 failed restarts.
+- Decision: the "stopped in the background" page stays. It shows when a request gets no answer, for example during a restart or after the watchdog stops.
+- Decision: `config/nativephp.php` does not get the new updater keys. Their defaults keep the updater as before: it downloads an update and installs it when the user quits the app.
+- Reason: 2.6.0 is the current release. The `Info.plist` of Electron 45 has the same usage descriptions as Electron 40, so the decision on usage descriptions in "The build config" (2026-11-03) still applies.
+- Checked on: 2026-12-30

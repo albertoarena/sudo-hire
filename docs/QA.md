@@ -618,3 +618,17 @@ Add entries in date order. Do not delete entries: mark them passed or failed, wi
 - Expected: "Coinspaid" shows a green dot and the time of the read. Its job links are on `jobs.eu.lever.co`. A slug that neither Lever host knows, for example `laravel`, shows "No answer".
 - Result: passed 2026-11-25, on branch fix/lever-eu-host with `composer native:dev`: "Coinspaid" showed a green dot at 15:55, with 33 jobs read and no error. The stored job links were on `jobs.eu.lever.co/coinspaid/`. The main host answers 404 for this company, so the jobs came from the EU host.
 - Result: passed 2026-11-25, on the signed `v1.1.0`: "Coinspaid" showed a green dot at 16:30, with 33 jobs read and job links on `jobs.eu.lever.co/coinspaid/`. `lever:laravel` showed "No answer": both hosts answer 404 for it.
+
+## Post-v1: The app comes back when its PHP server stops
+
+- Added: 2026-12-30, branch chore/nativephp-2.6
+- Why manual: tests cannot open a NativePHP window or stop the PHP server of the app.
+- Setup: build the frontend with `npm run build`, then start the app with `php artisan native:run`. Quit the installed Sudo Hire first.
+- Steps:
+  1. Open the menu bar list. Open Settings.
+  2. Stop the PHP server of the app: run `pkill -9 -f 'sudo-hire/vendor/nativephp/desktop/resources/build/php/php .*-S 127\.0\.0\.1'`.
+  3. Wait 5 seconds. Open the menu bar list again, and look at Settings.
+  4. Quit the app with "Quit Sudo Hire".
+- Expected: step 2 stops the server, and a new server starts on the same port in a few seconds. In step 3 the list and Settings show their data again, with no "stopped in the background" page. Step 4 quits the app, and no PHP server stays.
+- Result: in part 2026-12-30, on a Mac, on branch chore/nativephp-2.6. After step 2, a new server started on the same port in less than 3 seconds. It stayed up for 2 minutes with no other restart. The windows were not checked.
+- Note: the next release also needs "M9b: The signed draft opens with no Gatekeeper warning" and "M9b: The app updates to the next release", because the release has Electron 45.

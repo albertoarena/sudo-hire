@@ -106,7 +106,7 @@ Cannot: menu bar, windows, macOS notifications, permission prompts, `osascript`,
 
 - `php artisan native:run` does not build the frontend. Run `npm run build` first, or the app shows an old bundle with no error.
 - Run `php artisan key:generate` after `vendor/` exists.
-- NativePHP does not restart the internal `php -S` server if it dies. The app must detect this and show a clear "stopped in the background" message.
+- NativePHP restarts the internal `php -S` server when it dies, and stops after 5 failed restarts. The app must still detect a server that does not answer and show a clear "stopped in the background" message.
 - Use `nativephp/desktop` 2.x only. The release script must refuse a build that bundles an old PHP.
 - After an Electron upgrade, review new `Info.plist` usage strings before release.
 
