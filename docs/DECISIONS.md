@@ -1315,3 +1315,12 @@ Not used: `state` (company headquarters), `media:content`.
 - Source fields: the new feed has only `title`, `link`, `guid`, `pubDate` and a short `description`. It has no `job:company`, `job:location`, `job:salary`, `job:job_type` or `job:tags`. The company is only at the end of the title, as "<title> — <company>". The feed has pages, with a `cursor` parameter. Without a location, the reader cannot give the eligibility of a job.
 - Checked on: 2026-12-02
 - Replaces: "Source terms of LaraJobs" (2026-10-29)
+
+## 2026-12-30: Monthly Dependabot version updates
+
+- Milestone: post-v1
+- Decision: Dependabot opens version updates for Composer and npm once a month. Minor and patch updates come in one pull request for each ecosystem. Each major update has its own pull request.
+- Decision: all three ecosystems wait 7 days after a release before Dependabot proposes it.
+- Decision: security updates stay grouped in one pull request for each ecosystem.
+- Reason: with security updates only, the lock files fell behind. A daily dependency audit found 41 advisories, but Dependabot showed only 2 alerts. Small monthly updates keep the lock files near the patched versions.
+- Replaces: the Dependabot setup of 2026-12-12, which gave Composer and npm security updates only.
